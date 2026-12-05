@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Button } from "@/components/ui/button"
@@ -9,6 +9,16 @@ import { useRouter } from 'next/navigation'
 export function Navigation() {
   const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  // window is not available while the page is rendered on the server, so the
+  // current URL hash is read after mount instead of during render.
+  const [hash, setHash] = useState('')
+
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash)
+    updateHash()
+    window.addEventListener('hashchange', updateHash)
+    return () => window.removeEventListener('hashchange', updateHash)
+  }, [pathname])
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
 
@@ -24,8 +34,8 @@ export function Navigation() {
           </Link>
           <div className="hidden md:flex space-x-4 items-center">
             <NavLink href="/" active={isHomePage}>Home</NavLink>
-            <AnchorLink href="#aboutus" active={isHomePage && window.location.hash === '#aboutus'}>About</AnchorLink>
-            <AnchorLink href="#features" active={isHomePage && window.location.hash === '#features'}>Features</AnchorLink>
+            <AnchorLink href="#aboutus" active={isHomePage && hash === '#aboutus'}>About</AnchorLink>
+            <AnchorLink href="#features" active={isHomePage && hash === '#features'}>Features</AnchorLink>
             <Button asChild variant="ghost" className="text-white hover:bg-[#00A896]">
               <Link href="/login">
                 <LogIn className="mr-2 h-4 w-4" />
@@ -46,8 +56,8 @@ export function Navigation() {
         {isMenuOpen && (
           <div className="mt-4 flex flex-col space-y-4 md:hidden">
             <NavLink href="/" active={isHomePage}>Home</NavLink>
-            <AnchorLink href="#about" active={isHomePage && window.location.hash === '#about'}>About</AnchorLink>
-            <AnchorLink href="#features" active={isHomePage && window.location.hash === '#features'}>Features</AnchorLink>
+            <AnchorLink href="#aboutus" active={isHomePage && hash === '#aboutus'}>About</AnchorLink>
+            <AnchorLink href="#features" active={isHomePage && hash === '#features'}>Features</AnchorLink>
             <Button asChild variant="ghost" className="text-white hover:bg-[#00A896] justify-start">
               <Link href="/login">
                 <LogIn className="mr-2 h-4 w-4" />
