@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { BookOpen, Brain, MessageCircle, Star, Zap } from "lucide-react";
+import { BookOpen, Brain, Star, Zap } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const data = [
   { name: "Week 1", correct: 4, incorrect: 2 },
@@ -15,8 +13,6 @@ const data = [
 ];
 
 export default function Dashboard() {
-  const [timeframe, setTimeframe] = useState("month");
-
   return (
     <div className="flex flex-col min-h-screen bg-[#FAFAFA]">
       <header className="px-4 lg:px-6 h-14 flex items-center">
@@ -91,7 +87,7 @@ export default function Dashboard() {
           <Card className="col-span-3 bg-[#E4E4E4]">
             <CardHeader>
               <CardTitle className="text-[#333333]">Recent Stories</CardTitle>
-              <CardDescription className="text-[#333333]">You've read 3 stories this week</CardDescription>
+              <CardDescription className="text-[#333333]">You&apos;ve read 3 stories this week</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-8">

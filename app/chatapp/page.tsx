@@ -11,6 +11,11 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Select, SelectItem, SelectContent, SelectTrigger, SelectValue } from "@/components/ui/select";
 
+// Base URL of the story backend (not part of this repository). It must expose
+// POST /get-answer taking { question } and returning { answer }.
+// Set NEXT_PUBLIC_API_URL to point at a deployed backend; see .env.example.
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:5000").replace(/\/+$/, "");
+
 interface Chat {
   id: string;
   name: string;
@@ -53,10 +58,8 @@ const ChatApp: React.FC = () => {
     }
   }, []);
 
-  const addQuestion = (question: string) => {
-    if (!activeChatId) return;
-
-    setChatHistory((prevChat) => [...prevChat, { id: activeChatId, name: "Chat", question }]);
+  const addQuestion = (chatId: string, question: string) => {
+    setChatHistory((prevChat) => [...prevChat, { id: chatId, name: "Chat", question }]);
     setMessage("");
   };
 
@@ -80,11 +83,13 @@ const ChatApp: React.FC = () => {
     if (message.trim() === "") return;
 
     const saveMessage = message;
-    addQuestion(saveMessage);
+    // If no chat is selected yet, start one so the first message is not dropped.
+    const chatId = activeChatId ?? handleNewChat();
+    addQuestion(chatId, saveMessage);
     setIsLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:5000/get-answer", {
+      const response = await fetch(`${API_URL}/get-answer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -132,6 +137,7 @@ const ChatApp: React.FC = () => {
     setChats((prevChats) => [...prevChats, newChat]);
     setActiveChatId(newChat.id);
     setChatHistory([]);
+    return newChat.id;
   };
 
   const handleSelectChat = (id: string) => {
@@ -172,7 +178,7 @@ const ChatApp: React.FC = () => {
           <Card className="bg-white/90 p-6 rounded-lg shadow-lg max-w-3xl mx-auto mb-4">
             <h2 className="text-2xl font-bold mb-4 text-[#00BFA5]">Welcome to StoryBot!</h2>
             <p className="text-gray-700 mb-4">
-              I'm your friendly AI storyteller. Let's create amazing stories together!
+              I&apos;m your friendly AI storyteller. Let&apos;s create amazing stories together!
             </p>
             {/* Voice Toggle */}
             <div className="flex items-center space-x-4 mb-4">
